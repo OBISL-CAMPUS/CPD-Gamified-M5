@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>OBISL Campus | Executive Dining Etiquette Interactive Practicum</title>
+  
+  <!-- Premium Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Serif+Sinhala:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    /* Premium CSS variables & global styling */
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #111827;
+      --border-color: rgba(255, 255, 255, 0.08);
+      
+      --color-gold: #d4af37;
+      --color-gold-hover: #f3e5ab;
+      --color-emerald: #10b981;
+      --color-cyan: #06b6d4;
+      --color-text-primary: #f8fafc;
+      --color-text-secondary: #94a3b8;
+      
+      --font-eng: 'Inter', sans-serif;
+      --font-sin: 'Noto Serif Sinhala', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--color-text-primary);
+      font-family: var(--font-eng);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Outer layout matching strict real estate split */
+    .app-header {
+      height: 6vh;
+      background: rgba(17, 24, 39, 0.9);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1.5rem;
+      z-index: 50;
+    }
+
+    .app-header h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--color-gold);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lang-toggle {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--color-text-primary);
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-toggle:hover {
+      background: var(--color-gold);
+      color: var(--bg-main);
+      border-color: var(--color-gold);
+    }
+
+    /* Slide Navigation Bar */
+    .nav-bar {
+      height: 5vh;
+      background: rgba(17, 24, 39, 0.95);
+      display: flex;
+      border-bottom: 1px solid var(--border-color);
+      overflow-x: auto;
+      scrollbar-width: none;
+      z-index: 40;
+    }
+
+    .nav-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tab {
+      flex: 1;
+      min-width: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--color-text-secondary);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      padding: 0 0.5rem;
+    }
+
+    .nav-tab.active {
+      color: var(--color-gold);
+      border-bottom-color: var(--color-gold);
+      background: rgba(212, 175, 55, 0.05);
+    }
+
+    /* Canvas Viewport */
+    .canvas-viewport {
+      height: 38vh;
+      position: relative;
+      background: radial-gradient(circle at center, #1e293b 0%, #090d16 100%);
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Bottom Viewport */
+    .cards-viewport {
+      height: 45vh;
+      overflow-y: hidden; /* Scroll lock for seamless sliding */
+      position: relative;
+      background: #0f172a;
+    }
+
+    .cards-container {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .step-card {
+      height: 100%;
+      min-height: 100%;
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .card-header {
+      margin-bottom: 0.5rem;
+    }
+
+    .card-header h2 {
+      font-size: 1.1rem;
+      color: var(--color-gold);
+      margin-bottom: 0.25rem;
+    }
+
+    .card-header p {
+      font-size: 0.8rem;
+      color: var(--color-text-secondary);
+      line-height: 1.4;
+    }
+
+    /* Custom slide controls inside card */
+    .card-controls {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .btn {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--color-text-primary);
+      padding: 0.6rem 1rem;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--color-gold) 0%, #b8901c 100%);
+      color: #000;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--color-gold-hover);
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, var(--color-emerald) 0%, #059669 100%);
+      color: #fff;
+      border: none;
+    }
+
+    .btn-disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Knowledge Expander Panel */
+    .knowledge-expander {
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 8px;
+      margin-top: 0.75rem;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .expander-header {
+      padding: 0.5rem 1rem;
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--color-text-secondary);
+    }
+
+    .expander-header span.icon {
+      transition: transform 0.3s ease;
+    }
+
+    .knowledge-expander.open .expander-header span.icon {
+      transform: rotate(180deg);
+    }
+
+    .expander-content {
+      max-height: 0;
+      padding: 0 1rem;
+      overflow-y: auto;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      color: var(--color-text-secondary);
+      transition: max-height 0.3s cubic-bezier(0.16, 1, 0.3, 1), padding 0.3s ease;
+    }
+
+    .knowledge-expander.open .expander-content {
+      max-height: 160px;
+      padding: 0.75rem 1rem;
+    }
+
+    .expander-content b {
+      color: var(--color-gold);
+    }
+
+    .expander-content ul, .expander-content ol {
+      margin-left: 1.25rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Intellectual Property Footer */
+    .ip-footer {
+      height: 6vh;
+      background: #090d16;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: var(--color-text-secondary);
+      letter-spacing: 0.03em;
+      text-align: center;
+      padding: 0 1rem;
+      z-index: 50;
+    }
+
+    /* Interactive Elements inside Step Cards */
+    .step2-calibration {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+    }
+
+    .slider-container {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .power-slider {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 9999px;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .power-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--color-gold);
+      cursor: pointer;
+      box-shadow: 0 0 10px var(--color-gold);
+    }
+
+    /* Silent Signal Buttons Layout (Step 4) */
+    .signal-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.25rem;
+      margin-top: 0.5rem;
+    }
+
+    .sig-btn {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 6px;
+      color: var(--color-text-secondary);
+      padding: 0.4rem 0.2rem;
+      font-size: 0.55rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .sig-btn.active {
+      background: rgba(6, 182, 212, 0.15);
+      border-color: var(--color-cyan);
+      color: var(--color-cyan);
+    }
+
+    .sig-btn.completed {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: var(--color-emerald);
+      color: var(--color-emerald);
+    }
+
+    /* Full-Screen Luxury Certification Badge Modal */
+    .badge-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(5, 5, 10, 0.95);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 2rem;
+    }
+
+    .badge-modal.open {
+      display: flex;
+    }
+
+    .certificate-card {
+      background: radial-gradient(circle at top, #1e293b 0%, #0d1527 100%);
+      border: 3px double var(--color-gold);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 550px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 40px rgba(212, 175, 55, 0.25);
+      text-align: center;
+      position: relative;
+    }
+
+    .certificate-crest {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 1.5rem;
+      border: 2px solid var(--color-gold);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(212, 175, 55, 0.1);
+      box-shadow: 0 0 15px var(--color-gold);
+    }
+
+    .certificate-card h3 {
+      font-family: var(--font-eng);
+      color: var(--color-gold);
+      font-size: 1.3rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
+
+    .certificate-card h4 {
+      font-size: 0.8rem;
+      color: var(--color-text-secondary);
+      letter-spacing: 0.05em;
+      margin-bottom: 1.5rem;
+    }
+
+    .cert-divider {
+      width: 80px;
+      height: 2px;
+      background: var(--color-gold);
+      margin: 1rem auto;
+    }
+
+    .cert-recipient {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--color-text-primary);
+      margin: 0.75rem 0;
+    }
+
+    .cert-desc {
+      font-size: 0.75rem;
+      line-height: 1.6;
+      color: var(--color-text-secondary);
+      margin-bottom: 2rem;
+    }
+
+    .cert-signatures {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      margin-top: 1.5rem;
+      font-size: 0.7rem;
+    }
+
+    .signature-block {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .signature-block .sig-line {
+      width: 120px;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.2);
+      margin-top: 1.5rem;
+      margin-bottom: 0.25rem;
+    }
+
+    .handdrawn-sig {
+      font-family: 'Times New Roman', serif;
+      font-style: italic;
+      color: #93c5fd;
+      font-size: 1.1rem;
+      position: absolute;
+      transform: translateY(-8px);
+    }
+
+    .badge-close-btn {
+      margin-top: 2rem;
+      width: 100%;
+    }
+
+    /* Sinhala-specific font configurations when language is active */
+    .sin-lang {
+      font-family: var(--font-sin) !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed App Header -->
+  <header class="app-header">
+    <h1 id="app-title">OBISL Gamified Learning</h1>
+    <button class="lang-toggle" onclick="toggleLanguage()">ENG | සිංහල</button>
+  </header>
+
+  <!-- Dynamic Slide Navigation Bar -->
+  <nav class="nav-bar">
+    <div class="nav-tab active" onclick="scrollToStep(0)">Host vs Guest</div>
+    <div class="nav-tab" onclick="scrollToStep(1)">Seating Power</div>
+    <div class="nav-tab" onclick="scrollToStep(2)">Cutlery Styles</div>
+    <div class="nav-tab" onclick="scrollToStep(3)">Silent Signals</div>
+  </nav>
+
+  <!-- Top Viewport HTML5 Canvas -->
+  <div class="canvas-viewport" id="canvas-container">
+    <canvas id="game-canvas"></canvas>
+  </div>
+
+  <!-- Bottom Viewport housing the scroll sequence of 4 step cards -->
+  <div class="cards-viewport" id="cards-viewport">
+    <div class="cards-container" id="cards-container">
+      
+      <!-- STEP 1 CARD -->
+      <section class="step-card" id="card-0">
+        <div class="card-header">
+          <h2 id="s1-card-title">1. Hosting vs Guest Protocols</h2>
+          <p id="s1-card-desc">Drag the colored interactive protocol items into their correct structural landing vessels. Settle executive deals with behavioral strategy.</p>
+        </div>
+        <div>
+          <!-- Knowledge Expander Panel -->
+          <div class="knowledge-expander" id="exp-0">
+            <div class="expander-header" onclick="toggleExpander(0)">
+              <span id="s1-exp-title">Knowledge Expander (Theoretical Core)</span>
+              <span class="icon">▼</span>
+            </div>
+            <div class="expander-content" id="s1-exp-body">
+              <!-- Rendered Dynamically via JS Translate Matrix -->
+            </div>
+          </div>
+          <div class="card-controls">
+            <button class="btn btn-primary" id="s1-action-btn" onclick="triggerStep1Start()">Start Activity</button>
+            <button class="btn btn-disabled" id="s1-next-btn" onclick="scrollToStep(1)">Next Step →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 2 CARD -->
+      <section class="step-card" id="card-1">
+        <div class="card-header">
+          <h2 id="s2-card-title">2. Strategic Seating Arrangements</h2>
+          <p id="s2-card-desc">Place key personnel around the table: Host, Co-Host, Key Client, and Junior Exec. Use the slider below to calibrate 'Negotiation Dynamics' and find equilibrium.</p>
+        </div>
+        <div class="step2-calibration">
+          <label id="s2-slider-label" style="font-size: 0.75rem; font-weight:600; color:var(--color-gold);">Negotiation Power Alignment</label>
+          <div class="slider-container">
+            <input type="range" min="0" max="100" value="50" class="power-slider" id="power-slider" oninput="handleSliderChange(this.value)">
+            <span id="slider-val" style="font-size:0.8rem; font-family:monospace; width:28px;">50</span>
+          </div>
+          <!-- Knowledge Expander -->
+          <div class="knowledge-expander" id="exp-1">
+            <div class="expander-header" onclick="toggleExpander(1)">
+              <span id="s2-exp-title">Knowledge Expander (Theoretical Core)</span>
+              <span class="icon">▼</span>
+            </div>
+            <div class="expander-content" id="s2-exp-body">
+              <!-- Rendered Dynamically -->
+            </div>
+          </div>
+          <div class="card-controls">
+            <button class="btn btn-primary" id="s2-action-btn" onclick="triggerStep2Start()">Start Activity</button>
+            <button class="btn btn-disabled" id="s2-next-btn" onclick="scrollToStep(2)">Next Step →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 3 CARD -->
+      <section class="step-card" id="card-2">
+        <div class="card-header">
+          <h2 id="s3-card-title">3. American vs Continental Cutlery Styles</h2>
+          <p id="s3-card-desc">Arrange the chronological phases of cutting and consuming in American style. Drag the process steps into the chronological pipeline track.</p>
+        </div>
+        <div>
+          <!-- Knowledge Expander -->
+          <div class="knowledge-expander" id="exp-2">
+            <div class="expander-header" onclick="toggleExpander(2)">
+              <span id="s3-exp-title">Knowledge Expander (Theoretical Core)</span>
+              <span class="icon">▼</span>
+            </div>
+            <div class="expander-content" id="s3-exp-body">
+              <!-- Rendered Dynamically -->
+            </div>
+          </div>
+          <div class="card-controls">
+            <button class="btn btn-primary" id="s3-action-btn" onclick="triggerStep3Start()">Start Activity</button>
+            <button class="btn btn-disabled" id="s3-next-btn" onclick="scrollToStep(3)">Next Step →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STEP 4 CARD -->
+      <section class="step-card" id="card-3">
+        <div class="card-header">
+          <h2 id="s4-card-title">4. Silent Tableware Language</h2>
+          <p id="s4-card-desc">Navigate the silent communication of executive tableware. Drag/rotate the fork and knife to match the requested plate signals. Complete all 5 configurations to unlock your OBISL certification!</p>
+        </div>
+        <div>
+          <!-- Custom Interactive Signal Switchers -->
+          <div class="signal-tabs">
+            <button class="sig-btn active" id="sig-0" onclick="switchSignal(0)">Still Eating</button>
+            <button class="sig-btn" id="sig-1" onclick="switchSignal(1)">Next Course</button>
+            <button class="sig-btn" id="sig-2" onclick="switchSignal(2)">Delicious</button>
+            <button class="sig-btn" id="sig-3" onclick="switchSignal(3)">Finished</button>
+            <button class="sig-btn" id="sig-4" onclick="switchSignal(4)">Disliked</button>
+          </div>
+          <!-- Knowledge Expander -->
+          <div class="knowledge-expander" id="exp-3">
+            <div class="expander-header" onclick="toggleExpander(3)">
+              <span id="s4-exp-title">Knowledge Expander (Theoretical Core)</span>
+              <span class="icon">▼</span>
+            </div>
+            <div class="expander-content" id="s4-exp-body">
+              <!-- Rendered Dynamically -->
+            </div>
+          </div>
+          <div class="card-controls" style="margin-top: 0.4rem;">
+            <button class="btn btn-primary" id="s4-action-btn" onclick="triggerStep4Start()">Start Activity</button>
+            <button class="btn btn-disabled" id="badge-btn" onclick="openBadgeModal()">Claim Professional Badge</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Sticky Intellectual Property Footer -->
+  <footer class="ip-footer" id="ip-footer">
+    OBISL Campus | Concept by Michael Ranuka Gamage | CPD - Executive Dining Etiquette
+  </footer>
+
+  <!-- Professional Certification Badge Modal -->
+  <div class="badge-modal" id="badge-modal">
+    <div class="certificate-card">
+      <div class="certificate-crest">👑</div>
+      <h3 id="modal-badge-title">OBISL EXECUTIVE CERTIFICATION</h3>
+      <h4 id="modal-badge-sub">Professional Dining Etiquette & Social Grace Mastery</h4>
+      
+      <div class="cert-divider"></div>
+      
+      <p id="modal-cert-to" style="font-size: 0.75rem; color: var(--color-text-secondary); text-transform: uppercase;">This certifies that the bearer has completed the interactive assessment of</p>
+      <div class="cert-recipient">EXECUTIVE LEADER</div>
+      
+      <p class="cert-desc" id="modal-cert-desc">Mastering the 'Minefield' of the business world through tactical manners, strategic seating psychology, and the silent language of executive tableware.</p>
+      
+      <div class="cert-signatures">
+        <div class="signature-block">
+          <span class="handdrawn-sig">M.R. Gamage</span>
+          <div class="sig-line"></div>
+          <span id="modal-director">Michael Ranuka Gamage</span>
+          <span style="font-size: 0.55rem; color: var(--color-text-secondary);" id="modal-director-title">Doctoral Candidate (LUC) | OBISL Campus Director</span>
+        </div>
+      </div>
+      
+      <button class="btn btn-primary badge-close-btn" id="modal-close-btn" onclick="closeBadgeModal()">Close</button>
+    </div>
+  </div>
+
+  <!-- RAW VANILLA JAVASCRIPT ENGINE -->
+  <script>
+    /**************************************************************************
+     * 1. HIGH-PRECISION TECHNICAL GUARDRAILS: Variable Declaration Order First
+     **************************************************************************/
+    // Core App State
+    let currentLanguage = 'ENG';
+    let activeStep = 0;
+    let stepCompleted = [false, false, false, false];
+    let badgeUnlocked = false;
+
+    // Canvas Frame & Rendering State
+    let canvas = document.getElementById('game-canvas');
+    let ctx = canvas.getContext('2d');
+    let animFrameId = null;
+
+    // Mouse & Touch Tracking System
+    let mouseX = 0;
+    let mouseY = 0;
+    let isDragging = false;
+    let draggedElement = null;
+    let dragOffset = { x: 0, y: 0 };
+    let particles = [];
+
+    // Visual Constants (Hex Values matching OBISL corporate branding)
+    const COLOR_GOLD = '#d4af37';
+    const COLOR_GOLD_ALPHA = 'rgba(212, 175, 55, 0.15)';
+    const COLOR_EMERALD = '#10b981';
+    const COLOR_CYAN = '#06b6d4';
+    const COLOR_WHITE = '#f8fafc';
+    const COLOR_SLATE = '#94a3b8';
+    const COLOR_BG_PANEL = 'rgba(15, 23, 42, 0.85)';
+
+    // Step 1 State: Dual Sorting Engine (Rectangular cards)
+    let s1Nodes = [];
+    let s1Vessels = [];
+
+    // Step 2 State: Seating Power Layout (Rectangular table layout)
+    let s2Chairs = [];
+    let s2Labels = [];
+    let s2SliderVal = 50;
+
+    // Step 3 State: Chronological Pipeline (Rectangular process blocks)
+    let s3Sockets = [];
+    let s3Blocks = [];
+
+    // Step 4 State: Silent Tableware Language (Faint guides removed)
+    let s4Plate = { x: 0, y: 0, radius: 0 };
+    let s4Fork = { x: 0, y: 0, angle: 0, length: 120, isTarget: false, id: 'fork' };
+    let s4Knife = { x: 0, y: 0, angle: 0, length: 120, isTarget: false, id: 'knife' };
+    let s4ActiveSignalIndex = 0;
+    let s4SignalsCompleted = [false, false, false, false, false];
+
+    // Highly aligned exact coordinate references for table signaling (100% verified)
+    const S4_SIGNAL_TARGETS = [
+      {
+        name: 'still_eating',
+        fork: { rX: -0.22, rY: 0.1, angle: Math.PI / 6 }, // pointing up-right
+        knife: { rX: 0.22, rY: 0.1, angle: -Math.PI / 6 } // pointing up-left
+      },
+      {
+        name: 'next_course',
+        fork: { rX: 0, rY: 0.12, angle: 0 }, // vertical pointing up
+        knife: { rX: 0, rY: -0.05, angle: -Math.PI / 2 } // horizontal pointing left
+      },
+      {
+        name: 'delicious',
+        fork: { rX: -0.05, rY: -0.12, angle: Math.PI / 2 }, // parallel horizontal pointing right
+        knife: { rX: -0.05, rY: 0.12, angle: Math.PI / 2 }
+      },
+      {
+        name: 'finished',
+        fork: { rX: -0.05, rY: 0.05, angle: -Math.PI / 6 }, // parallel pointing up-left
+        knife: { rX: 0.08, rY: 0.05, angle: -Math.PI / 6 }
+      },
+      {
+        name: 'disliked',
+        fork: { rX: -0.15, rY: 0.1, angle: Math.PI / 6 }, // knife threaded inside fork
+        knife: { rX: 0.1, rY: 0.1, angle: -Math.PI / 6 }
+      }
+    ];
+
+    /**************************************************************************
+     * 2. BILINGUAL TRANSLATION MATRIX DEFINITIONS
+     **************************************************************************/
+    const TRANSLATIONS = {
+      ENG: {
+        title: "OBISL Gamified Learning",
+        moduleInfo: "MODULE 05: Executive Dining Etiquette",
+        courseCreds: "OBISL Campus | Concept by Michael Ranuka Gamage | CPD - Executive Dining Etiquette",
+        nextStep: "Next Step →",
+        startTask: "Start Activity",
+        taskCompleted: "Task Completed! 🎉",
+        knowledgeTitle: "Knowledge Expander (Theoretical Core)",
+        close: "Close",
+        unlockBadge: "Claim Professional Badge",
+        badgeTitle: "OBISL EXECUTIVE CERTIFICATION",
+        badgeSubtitle: "Professional Dining Etiquette & Social Grace Mastery",
+        certifiedTo: "This certifies that the bearer has completed the interactive assessment of",
+        certifiedDesc: "Mastering the 'Minefield' of the business world through tactical manners, strategic seating psychology, and the silent language of executive tableware.",
+        director: "Michael Ranuka Gamage",
+        directorTitle: "Doctoral Candidate (LUC) | OBISL Campus Director",
+        
+        // Tabs
+        tab0: "Host vs Guest",
+        tab1: "Seating Power",
+        tab2: "Cutlery Styles",
+        tab3: "Silent Signals",
+
+        // Step 1 Labels
+        s1Title: "1. Hosting vs Guest Protocols",
+        s1Desc: "Drag the colored interactive protocol items into their correct structural landing vessels. Settle executive deals with behavioral strategy.",
+        s1HostVessel: "Host Protocol",
+        s1GuestVessel: "Guest Protocol",
+        s1ExpTitle: "Theoretical Framework: Host vs Guest Protocols",
+        s1ExpBody: `
+          <p><b>The Core Philosophy:</b> A business meal is a strategic meeting wrapped in social convention. Treating it as a purely culinary or social event is a critical error.</p><br>
+          <ul>
+            <li><b>Hosting Protocols:</b> The host is the orchestrator. Duties include inviting guests clearly, coordinating seating arrangements, setting the pace, handling financial transactions discreetly (away from the table), and guiding conversational flow.</li><br>
+            <li><b>Guest Protocols:</b> the guest's role is to accept with grace, follow the host’s cues (e.g. not opening napkins before the host does), order mid-priced items to avoid taking financial advantage, and maintain dining momentum synchronized with the host.</li>
+          </ul>
+        `,
+
+        // Step 2 Labels
+        s2Title: "2. Strategic Seating Arrangements",
+        s2Desc: "Place key personnel around the table: Host, Co-Host, Key Client, and Junior Exec. Use the slider below to calibrate 'Negotiation Dynamics' and find equilibrium.",
+        s2PowerSlider: "Negotiation Power Alignment",
+        s2ExpTitle: "Theoretical Framework: Seating Power Dynamics",
+        s2ExpBody: `
+          <p><b>Psychology of Space:</b> Seating arrangements dictate power dynamics, alignment, and comfort levels during executive negotiations.</p><br>
+          <ul>
+            <li><b>The Host:</b> Positioned at the head of a rectangular table or central visual focus of a round table.</li><br>
+            <li><b>The Honored Guest / Key Client:</b> Always seated to the immediate <b>right</b> of the host. This position dates back to historical defense positioning and offers supreme cognitive ease.</li><br>
+            <li><b>The Ally / Co-Host:</b> Positioned directly opposite the host to act as a tag-team communicator and maintain visual control over guests.</li><br>
+            <li><b>The Junior Associate / Opponent:</b> Positioned to the left, acting as support or buffer in the negotiation structure.</li>
+          </ul>
+        `,
+
+        // Step 3 Labels
+        s3Title: "3. American vs Continental Cutlery Styles",
+        s3Desc: "Arrange the chronological phases of cutting and consuming in American style. Drag the process steps into the chronological pipeline track.",
+        s3ExpTitle: "Theoretical Framework: Cutlery Style Evolution",
+        s3ExpBody: `
+          <p><b>American vs Continental Styles:</b> Professional cutlery manipulation defines executive refinement.</p><br>
+          <ul>
+            <li><b>American (Zigzag) Style:</b>
+              <ol>
+                <li>Hold the fork in the left hand (tines down) and knife in the right hand.</li>
+                <li>Cut a single bite-sized piece of food.</li>
+                <li>Place the knife down horizontally along the top right rim of the plate (blade facing in).</li>
+                <li>Switch the fork to the right hand, turning the tines upward (like a spoon) to consume.</li>
+              </ol>
+            </li><br>
+            <li><b>Continental Style:</b> Cutlery is never switched. The fork remains in the left hand (tines down) and the knife remains in the right hand throughout. This is generally preferred for speed and European corporate standard efficiency.</li>
+          </ul>
+        `,
+
+        // Step 4 Labels
+        s4Title: "4. Silent Tableware Language",
+        s4Desc: "Navigate the silent communication of executive tableware. Drag/rotate the fork and knife to match the requested plate signals. Complete all 5 configurations to unlock your OBISL certification!",
+        s4SignalPrompt: "Recreate Signal: ",
+        s4StillEating: "Still Eating",
+        s4NextCourse: "Next Course",
+        s4Delicious: "Delicious",
+        s4Finished: "Finished",
+        s4Disliked: "Disliked",
+        s4ExpTitle: "Theoretical Framework: The Silent Tableware Language",
+        s4ExpBody: `
+          <p><b>Silent Signals:</b> Cutlery configurations on your dinner plate speak a universal silent language to well-trained waitstaff, preventing awkward verbal interruptions during high-stakes deals.</p><br>
+          <ul>
+            <li><b>Still Eating:</b> Cutlery forms an open triangle (inverted V). This tells the server not to clear your plate while you talk.</li><br>
+            <li><b>Expecting Another Course:</b> Fork is placed vertically and Knife horizontally to form a cross. This signals you are ready for the next dish.</li><br>
+            <li><b>It Was Delicious:</b> Knife and Fork are placed horizontally parallel across the center, pointing right. A subtle compliment to the chef.</li><br>
+            <li><b>Finished:</b> Placed parallel, angled at 4:20 (handles towards bottom right, tips pointing top left). This is the definitive signal to clear the table.</li><br>
+            <li><b>Did Not Like It:</b> Knife blade threaded through the fork tines in an inverted V. Use with discretion during formal events.</li>
+          </ul>
+        `
+      },
+      SIN: {
+        title: "OBISL ක්‍රීඩාශීලී ඉගෙනුම",
+        moduleInfo: "මොඩියුලය 05: විධායක භෝජන සංග්‍රහ පිළිවෙත්",
+        courseCreds: "OBISL කැම්පස් | මයිකල් රනුක ගමගේ මහතාගේ සංකල්පයකි | CPD - විධායක භෝජන සංග්‍රහය",
+        nextStep: "ඊළඟ පියවර →",
+        startTask: "ක්‍රියාකාරකම අරඹන්න",
+        taskCompleted: "ක්‍රියාකාරකම සාර්ථකයි! 🎉",
+        knowledgeTitle: "න්‍යායාත්මක හරය (දැනුම ව්‍යාප්තකය)",
+        close: "වසා දමන්න",
+        unlockBadge: "වෘත්තීය නිල ලාංඡනය ලබාගන්න",
+        badgeTitle: "OBISL විධායක සහතිකකරණය",
+        badgeSubtitle: "විධායක භෝජන ආචාර විධි සහ සමාජීය සංයම ප්‍රගුණ කිරීම",
+        certifiedTo: "මෙයින් සහතික කරනුයේ, පහත සඳහන් විෂයෙහි ප්‍රායෝගික ඇගයීම සාර්ථකව නිම කර ඇති බවයි:",
+        certifiedDesc: "උපායමාර්ගික හැසිරීම්, ආසන සැලසුම්කරණ මනෝවිද්‍යාව සහ විධායක භෝජන සංඥා මගින් ව්‍යාපාරික ලෝකය ජය ගැනීම.",
+        director: "මයිකල් රනුක ගමගේ",
+        directorTitle: "ආචාර්ය උපාධි අපේක්ෂක (LUC මැලේසියාව) | OBISL කැම්පස් අධ්‍යක්ෂ",
+
+        // Tabs
+        tab0: "සත්කාරක vs අමුත්තා",
+        tab1: "ආසන බලය",
+        tab2: "භාජන විලාසිතා",
+        tab3: "නිහඬ සංඥා",
+
+        // Step 1
+        s1Title: "1. සත්කාරක සහ අමුත්තන්ගේ පිළිවෙත්",
+        s1Desc: "භෝජන සංග්‍රහයේ විවිධ කාර්යයන් අදාළ පිළිවෙත් භාජන දෙකට ඇද දමන්න. උපායමාර්ගික හැසිරීම් මගින් ව්‍යාපාරික ගනුදෙනු සාර්ථක කරගන්න.",
+        s1HostVessel: "සත්කාරක පිළිවෙත්",
+        s1GuestVessel: "අමුත්තන්ගේ පිළිවෙත්",
+        s1ExpTitle: "න්‍යායාත්මක රාමුව: සත්කාරක සහ අමුත්තන්ගේ පිළිවෙත්",
+        s1ExpBody: `
+          <p><b>මූලික දර්ශනය:</b> ව්‍යාපාරික භෝජන සංග්‍රහයක් යනු සමාජ සම්මුතීන්ගෙන් වට වූ උපායමාර්ගික රැස්වීමකි. එය හුදෙක් ආහාර වේලක් ලෙස සැලකීම බරපතල වැරැද්දකි.</p><br>
+          <ul>
+            <li><b>සත්කාරක පිළිවෙත් (Hosting Protocols):</b> සත්කාරකයා යනු මෙහෙයවන්නාය. අමුත්තන්ට පැහැදිලිව ආරාධනා කිරීම, ආසන සැකසුම් සම්බන්ධීකරණය, ආහාර ගැනීමේ වේගය පාලනය, බිල්පත් ගෙවීම් රහසිගතව සිදු කිරීම සහ සංවාදය මෙහෙයවීම මෙයට ඇතුළත් වේ.</li><br>
+            <li><b>අමුත්තන්ගේ පිළිවෙත් (Guest Protocols):</b> අමුත්තාගේ කාර්යය වන්නේ ආරාධනය පිළිගැනීම, සත්කාරකයාගේ ක්‍රියාවන් අනුගමනය කිරීම (උදා: සත්කාරකයාට පෙර තුවාය දිග හැරීම නොකිරීම), සාධාරණ මිල මට්ටමක ආහාර තෝරා ගැනීම සහ සත්කාරකයාගේ වේගයට අනුකූලව ආහාර ගැනීමයි.</li>
+          </ul>
+        `,
+
+        // Step 2
+        s2Title: "2. උපායමාර්ගික ආසන සැකසුම",
+        s2Desc: "මේසය වටා ප්‍රධාන පුද්ගලයින් ස්ථානගත කරන්න: සත්කාරකයා, සම-සත්කාරකයා, ප්‍රධාන අමුත්තා සහ කනිෂ්ඨ නිලධාරියා. ආසන සමතුලිත කිරීමට සහ බලපෑම තක්සේරු කිරීමට ස්ලයිඩරය භාවිතා කරන්න.",
+        s2PowerSlider: "සාකච්ඡා බලය පෙළගැස්වීම",
+        s2ExpTitle: "න්‍යායාත්මක රාමුව: ආසන සැකසුම් මනෝවිද්‍යාව",
+        s2ExpBody: `
+          <p><b>අවකාශීය මනෝවිද්‍යාව:</b> ආසන සැකසීම මගින් සාකච්ඡා වලදී බල තුලනය, එකඟතාවය සහ සුවපහසුව තීරණය වේ.</p><br>
+          <ul>
+            <li><b>සත්කාරකයා (Host):</b> සෘජුකෝණාස්‍රාකාර මේසයක හිස කොටසේ හෝ වටකුරු මේසයක ප්‍රධාන අවධානය යොමු වන ස්ථානයේ අසුන් ගනී.</li><br>
+            <li><b>ප්‍රධාන අමුත්තා / ගනුදෙනුකරු (Key Client/Guest):</b> සෑමවිටම සත්කාරකයාගේ <b>දකුණු පසින්</b> අමුත්තා අසුන් ගනී. මෙය ඓතිහාසික ආරක්ෂක පිහිටීම මත පදනම් වූවක් වන අතර උපරිම මානසික සැහැල්ලුවක් ලබා දෙයි.</li><br>
+            <li><b>සම-සත්කාරකයා / සහායකයා (Ally/Co-Host):</b> සත්කාරකයාට කෙලින්ම ඉදිරිපසින් අසුන් ගෙන අමුත්තන් සමග දෘශ්‍ය සම්බන්ධතාවය පවත්වා ගනිමින් සාකච්ඡාවට සහාය වේ.</li><br>
+            <li><b>කනිෂ්ඨ නිලධාරියා / විරුද්ධවාදියා (Junior/Opponent):</b> වම් පසින් අසුන් ගෙන සාකච්ඡා ව්‍යුහය තුළ සහායකයෙකු ලෙස ක්‍රියා කරයි.</li>
+          </ul>
+        `,
+
+        // Step 3
+        s3Title: "3. ඇමරිකානු සහ යුරෝපීය භාජන විලාසිතා",
+        s3Desc: "ඇමරිකානු ක්‍රමයට අනුව ආහාර කැපීමේ සහ අනුභව කිරීමේ පියවර නිවැරදි අනුපිළිවෙලට සකසන්න. පියවරයන් කාලානුක්‍රමික පද්ධතියට ඇද දමන්න.",
+        s3ExpTitle: "න්‍යායාත්මක රාමුව: භාජන භාවිත විලාසිතා",
+        s3ExpBody: `
+          <p><b>ඇමරිකානු සහ යුරෝපීය ක්‍රමවේද:</b> වෘත්තීයමය වශයෙන් හැඳි ගෑරුප්පු හැසිරවීම විධායකයෙකුගේ මට්ටම පිළිබිඹු කරයි.</p><br>
+          <ul>
+            <li><b>ඇමරිකානු (Zigzag) ක්‍රමය:</b>
+              <ol>
+                <li>ගෑරුප්පුව වම් අතින්ද (කටු පහළට) පිහිය දකුණු අතින්ද අල්ලා ගන්න.</li>
+                <li>ආහාරයෙන් කුඩා කොටසක් කපා ගන්න.</li>
+                <li>පිහිය තිරස් අතට පිඟානේ ඉහළ දකුණු කෙළවරින් තබන්න (මුවහත ඇතුළට වන සේ).</li>
+                <li>ගෑරුප්පුව දකුණු අතට මාරු කර, කටු උඩට හරවා (හැන්දක් මෙන්) ආහාරයට ගන්න.</li>
+              </ol>
+            </li><br>
+            <li><b>යුරෝපීය (Continental) ක්‍රමය:</b> මෙහිදී අත් මාරු කිරීමක් සිදු නොවේ. ගෑරුප්පුව නිරතුරුවම වම් අතෙහිද, පිහිය දකුණු අතෙහිද රඳවා ගනිමින් ආහාරයට ගනු ලැබේ. යුරෝපීය ව්‍යාපාරික ලෝකයේ මෙය බහුලව භාවිත වේ.</li>
+          </ul>
+        `,
+
+        // Step 4
+        s4Title: "4. නිහඬ භෝජන සංඥා භාෂාව",
+        s4Desc: "පිඟන් භාණ්ඩවල නිහඬ භාෂාව ජය ගන්න. ඉල්ලා ඇති සංඥාවට ගැලපෙන සේ ගෑරුප්පුව සහ පිහිය කරකවා ස්ථානගත කරන්න. සහතිකය ලබා ගැනීමට සංඥා 5ම සම්පූර්ණ කරන්න!",
+        s4SignalPrompt: "නිර්මාණය කළ යුතු සංඥාව: ",
+        s4StillEating: "තවමත් ආහාර ගනී",
+        s4NextCourse: "ඊළඟ ආහාරය",
+        s4Delicious: "ඉතා රසවත්",
+        s4Finished: "අවසන් කර ඇත",
+        s4Disliked: "අකමැතියි",
+        s4ExpTitle: "න්‍යායාත්මක රාමුව: පිඟන් භාණ්ඩවල නිහඬ භාෂාව",
+        s4ExpBody: `
+          <p><b>නිහඬ සංඥා:</b> පිඟාන මත හැඳි ගෑරුප්පු තබන ආකාරය අනුව වේටර්වරුන් සමග නිහඬව සන්නිවේදනය කළ හැකිය. එමගින් ව්‍යාපාරික සාකච්ඡාවලට බාධා වීම වැළකේ.</p><br>
+          <ul>
+            <li><b>තවමත් ආහාර ගනිමින් පවතී:</b> විවෘත ත්‍රිකෝණ හැඩය (Inverted V). මෙයින් හැඟවෙන්නේ තවමත් ආහාර ගනිමින් පවතින බැවින් පිඟාන ඉවත් නොකරන ලෙසයි.</li><br>
+            <li><b>ඊළඟ ආහාරය අපේක්ෂා කරයි:</b> ගෑරුප්පුව සිරස් අතටද පිහිය තිරස් අතටද තබා කුරුස හැඩය සෑදීමයි.</li><br>
+            <li><b>ආහාරය ඉතා රසවත්:</b> පිහිය සහ ගෑරුප්පුව තිරස්ව එකිනෙකට සමාන්තරව දකුණට යොමු වන සේ තැබීමයි.</li><br>
+            <li><b>අවසන් කර ඇත:</b> 4:20 ඔරලෝසු කටු පිහිටීමට සමාන්තරව (මිට දකුණු පස පහළට සහ හිස වම් පස ඉහළට) තැබීමයි.</li><br>
+            <li><b>ආහාරයට අකමැතියි:</b> පිහියේ මුවහත ගෑරුප්පුවේ කටු අතරින් රිංගවා විවෘත ත්‍රිකෝණ හැඩය සෑදීමයි.</li>
+          </ul>
+        `
+      }
+    };
+
+    /**************************************************************************
+     * 3. GAME STATE INITIALIZERS & DYNAMIC CANVAS ELEMENT CREATION
+     **************************************************************************/
+    
+    // Step 1: Initialize dual sorting engine with structured bottom grid nodes below vessels
+    function initStep1() {
+      s1Nodes = [];
+      const width = canvas.width;
+      const height = canvas.height;
+      
+      const items = [
+        { textEng: "Settle bill discreetly", textSin: "බිල රහසිගතව ගෙවීම", isHost: true },
+        { textEng: "Seat guest to right", textSin: "අමුත්තා දකුණින් තැබීම", isHost: true },
+        { textEng: "Initiate conversational flow", textSin: "සංවාදය මෙහෙයවීම", isHost: true },
+        { textEng: "Order mid-priced dish", textSin: "සාධාරණ මිලැති කෑමක් ගැනීම", isHost: false },
+        { textEng: "Follow host's dining pace", textSin: "සත්කාරක වේගයට ආහාර ගැනීම", isHost: false },
+        { textEng: "Wait for host's napkin cue", textSin: "තුවාය එළන තෙක් සිටීම", isHost: false }
+      ];
+
+      // Define optimized shorter vessel heights to make generous space at the bottom for the pool
+      s1Vessels = [
+        { id: 'host', x: width * 0.04, y: height * 0.05, w: width * 0.42, h: height * 0.58, labelEng: TRANSLATIONS.ENG.s1HostVessel, labelSin: TRANSLATIONS.SIN.s1HostVessel, color: COLOR_GOLD },
+        { id: 'guest', x: width * 0.54, y: height * 0.05, w: width * 0.42, h: height * 0.58, labelEng: TRANSLATIONS.ENG.s1GuestVessel, labelSin: TRANSLATIONS.SIN.s1GuestVessel, color: COLOR_CYAN }
+      ];
+
+      // Clean horizontal grid layout at the bottom to hold drag blocks beautifully (Expanded / Stretched)
+      items.forEach((item, index) => {
+        const col = index % 3; // 3 columns
+        const row = Math.floor(index / 3); // 2 rows
+        
+        const startX = width * 0.02;
+        const spacingX = width * 0.32;
+        const startY = height * 0.68;
+        const spacingY = height * 0.15;
+        
+        const xPos = startX + (col * spacingX) + (width * 0.16); // Centered spacing
+        const yPos = startY + (row * spacingY);
+
+        s1Nodes.push({
+          id: index,
+          textEng: item.textEng,
+          textSin: item.textSin,
+          isHost: item.isHost,
+          x: xPos,
+          y: yPos,
+          originalX: xPos,
+          originalY: yPos,
+          w: Math.min(170, width * 0.30), // Stretched width to prevent word squeezing
+          h: Math.min(46, height * 0.13),  // Stretched height to offer padding
+          docked: false,
+          color: index % 2 === 0 ? COLOR_GOLD : COLOR_CYAN
+        });
+      });
+    }
+
+    // Step 2: Initialize executive seating rectangular table target chairs & labels (Chairs stretched into wide slots)
+    function initStep2() {
+      s2Chairs = [];
+      s2Labels = [];
+      const width = canvas.width;
+      const height = canvas.height;
+      const cx = width / 2;
+      const cy = height * 0.38; // Shift table up slightly to fit room features
+      
+      const tableW = width * 0.42;
+      const tableH = height * 0.24;
+
+      const chairW = Math.min(135, width * 0.25); // Stretched wide elegant rectangular slots
+      const chairH = 34;
+
+      // 4 stretched rectangular slot chair targets around the warm boardroom table setup
+      const positions = [
+        { id: 'host', labelEng: "Seat 1 (Host)", labelSin: "අසුන 1 (සත්කාරක)", x: cx, y: cy - tableH / 2 - 32, w: chairW, h: chairH, correct: 'Host' },
+        { id: 'guest', labelEng: "Seat 2 (Guest)", labelSin: "අසුන 2 (අමුත්තා)", x: cx + tableW / 2 + 105, y: cy, w: chairW, h: chairH, correct: 'Key Client' },
+        { id: 'cohost', labelEng: "Seat 3 (Co-Host)", labelSin: "අසුන 3 (සම-සත්කාරක)", x: cx, y: cy + tableH / 2 + 32, w: chairW, h: chairH, correct: 'Co-Host' },
+        { id: 'junior', labelEng: "Seat 4 (Junior)", labelSin: "අසුන 4 (කනිෂ්ඨ)", x: cx - tableW / 2 - 105, y: cy, w: chairW, h: chairH, correct: 'Junior Exec' }
+      ];
+
+      positions.forEach(pos => {
+        s2Chairs.push({
+          ...pos,
+          occupiedBy: null
+        });
+      });
+
+      // Spawning Draggable tags made wider to match the seat targets nicely
+      const tags = [
+        { name: 'Host', textEng: "Host", textSin: "සත්කාරක" },
+        { name: 'Key Client', textEng: "Key Client", textSin: "ප්‍රධාන අමුත්තා" },
+        { name: 'Co-Host', textEng: "Co-Host", textSin: "සම-සත්කාරක" },
+        { name: 'Junior Exec', textEng: "Junior Exec", textSin: "කනිෂ්ඨ" }
+      ];
+
+      tags.forEach((tag, idx) => {
+        const xPos = cx - (1.5 * (width * 0.24)) + (idx * (width * 0.24));
+        s2Labels.push({
+          name: tag.name,
+          textEng: tag.textEng,
+          textSin: tag.textSin,
+          x: xPos,
+          y: height * 0.88,
+          originalX: xPos,
+          originalY: height * 0.88,
+          w: Math.min(125, width * 0.23), // Stretched width
+          h: 28, // Height
+          docked: false,
+          assignedChair: null
+        });
+      });
+    }
+
+    // Step 3: Initialize chronological timeline sockets & process blocks as rectangles with white text
+    function initStep3() {
+      s3Sockets = [];
+      s3Blocks = [];
+      const width = canvas.width;
+      const height = canvas.height;
+      const cx = width / 2;
+      const cy = height * 0.35;
+      const spacing = width * 0.22;
+
+      // 4 Empty Sockets in the Timeline Pipeline
+      for (let i = 0; i < 4; i++) {
+        s3Sockets.push({
+          step: i + 1,
+          x: cx - (1.5 * spacing) + (i * spacing),
+          y: cy,
+          w: Math.min(85, width * 0.19),
+          h: 42,
+          occupiedBy: null
+        });
+      }
+
+      // 4 Scrambled process action steps for American Zigzag eating flow
+      const steps = [
+        { correctStep: 1, textEng: "Hold cutlery L/R", textSin: "භාණ්ඩ ග්‍රහණය" },
+        { correctStep: 2, textEng: "Cut single bite", textSin: "කෑම කැබැල්ල කැපීම" },
+        { correctStep: 3, textEng: "Place knife on rim", textSin: "පිහිය තැන්පත් කිරීම" },
+        { correctStep: 4, textEng: "Switch fork & eat", textSin: "අත මාරුකර අනුභවය" }
+      ];
+
+      // Shuffle array to ensure randomized pipeline puzzles
+      steps.sort(() => Math.random() - 0.5);
+
+      const startX = cx - (1.5 * (width * 0.22));
+      const blockSpacing = width * 0.22;
+      steps.forEach((step, idx) => {
+        const xPos = startX + (idx * blockSpacing);
+        s3Blocks.push({
+          correctStep: step.correctStep,
+          textEng: step.textEng,
+          textSin: step.textSin,
+          x: xPos,
+          y: height * 0.76,
+          originalX: xPos,
+          originalY: height * 0.76,
+          w: Math.min(80, width * 0.18),
+          h: 38,
+          docked: false
+        });
+      });
+    }
+
+    // Step 4: Setup plate position & default rotating knife/fork configurations
+    function initStep4() {
+      const width = canvas.width;
+      const height = canvas.height;
+      
+      s4Plate.x = width / 2;
+      s4Plate.y = height * 0.45;
+      s4Plate.radius = Math.min(width, height) * 0.33;
+
+      // Starting scattered user-draggable values
+      s4Fork.x = s4Plate.x - s4Plate.radius * 0.6;
+      s4Fork.y = s4Plate.y + s4Plate.radius * 0.4;
+      s4Fork.angle = 0.4;
+      s4Fork.length = s4Plate.radius * 0.95;
+
+      s4Knife.x = s4Plate.x + s4Plate.radius * 0.6;
+      s4Knife.y = s4Plate.y + s4Plate.radius * 0.4;
+      s4Knife.angle = -0.4;
+      s4Knife.length = s4Plate.radius * 0.95;
+    }
+
+    /**************************************************************************
+     * 4. TOUCH EVENT HANDLING OVERRIDES (PREVENTS DEFAULT BROWSER PULL-DOWN)
+     **************************************************************************/
+    function handleStart(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      mouseX = (clientX - rect.left) * scaleX;
+      mouseY = (clientY - rect.top) * scaleY;
+      isDragging = true;
+
+      if (activeStep === 0) {
+        // Drag collision detection updated for step 1 rectangles
+        for (let i = 0; i < s1Nodes.length; i++) {
+          let node = s1Nodes[i];
+          if (mouseX >= node.x - node.w / 2 && mouseX <= node.x + node.w / 2 &&
+              mouseY >= node.y - node.h / 2 && mouseY <= node.y + node.h / 2) {
+            draggedElement = { type: 's1', obj: node };
+            node.docked = false;
+            break;
+          }
+        }
+      } else if (activeStep === 1) {
+        // Find if user dragged an assignment seating tag
+        for (let i = 0; i < s2Labels.length; i++) {
+          let label = s2Labels[i];
+          if (mouseX >= label.x - label.w / 2 && mouseX <= label.x + label.w / 2 &&
+              mouseY >= label.y - label.h / 2 && mouseY <= label.y + label.h / 2) {
+            draggedElement = { type: 's2', obj: label };
+            if (label.assignedChair) {
+              label.assignedChair.occupiedBy = null;
+              label.assignedChair = null;
+            }
+            label.docked = false;
+            break;
+          }
+        }
+      } else if (activeStep === 2) {
+        // Check timeline block drags
+        for (let i = 0; i < s3Blocks.length; i++) {
+          let block = s3Blocks[i];
+          if (mouseX >= block.x - block.w / 2 && mouseX <= block.x + block.w / 2 &&
+              mouseY >= block.y - block.h / 2 && mouseY <= block.y + block.h / 2) {
+            draggedElement = { type: 's3', obj: block };
+            s3Sockets.forEach(socket => {
+              if (socket.occupiedBy === block) socket.occupiedBy = null;
+            });
+            block.docked = false;
+            break;
+          }
+        }
+      } else if (activeStep === 3) {
+        // Check Fork or Knife center / rotation handle drags
+        let fDist = Math.hypot(mouseX - s4Fork.x, mouseY - s4Fork.y);
+        let kDist = Math.hypot(mouseX - s4Knife.x, mouseY - s4Knife.y);
+
+        // Check green handle rotation knob at the base of cutlery
+        let fHandleX = s4Fork.x - Math.sin(s4Fork.angle) * (s4Fork.length * 0.45);
+        let fHandleY = s4Fork.y + Math.cos(s4Fork.angle) * (s4Fork.length * 0.45);
+        let fHandleDist = Math.hypot(mouseX - fHandleX, mouseY - fHandleY);
+
+        let kHandleX = s4Knife.x - Math.sin(s4Knife.angle) * (s4Knife.length * 0.45);
+        let kHandleY = s4Knife.y + Math.cos(s4Knife.angle) * (s4Knife.length * 0.45);
+        let kHandleDist = Math.hypot(mouseX - kHandleX, mouseY - kHandleY);
+
+        if (fHandleDist < 30) {
+          draggedElement = { type: 's4_rot_fork' };
+        } else if (kHandleDist < 30) {
+          draggedElement = { type: 's4_rot_knife' };
+        } else if (fDist < 45) {
+          draggedElement = { type: 's4_move_fork' };
+          dragOffset.x = mouseX - s4Fork.x;
+          dragOffset.y = mouseY - s4Fork.y;
+        } else if (kDist < 45) {
+          draggedElement = { type: 's4_move_knife' };
+          dragOffset.x = mouseX - s4Knife.x;
+          dragOffset.y = mouseY - s4Knife.y;
+        }
+      }
+    }
+
+    function handleMove(clientX, clientY) {
+      if (!isDragging || !draggedElement) return;
+      
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      mouseX = (clientX - rect.left) * scaleX;
+      mouseY = (clientY - rect.top) * scaleY;
+
+      if (draggedElement.type === 's1') {
+        draggedElement.obj.x = mouseX;
+        draggedElement.obj.y = mouseY;
+      } else if (draggedElement.type === 's2') {
+        draggedElement.obj.x = mouseX;
+        draggedElement.obj.y = mouseY;
+      } else if (draggedElement.type === 's3') {
+        draggedElement.obj.x = mouseX;
+        draggedElement.obj.y = mouseY;
+      } else if (draggedElement.type === 's4_move_fork') {
+        s4Fork.x = mouseX - dragOffset.x;
+        s4Fork.y = mouseY - dragOffset.y;
+        checkStep4SignalAlignment();
+      } else if (draggedElement.type === 's4_move_knife') {
+        s4Knife.x = mouseX - dragOffset.x;
+        s4Knife.y = mouseY - dragOffset.y;
+        checkStep4SignalAlignment();
+      } else if (draggedElement.type === 's4_rot_fork') {
+        let angle = Math.atan2(mouseY - s4Fork.y, mouseX - s4Fork.x) - Math.PI / 2;
+        s4Fork.angle = angle;
+        checkStep4SignalAlignment();
+      } else if (draggedElement.type === 's4_rot_knife') {
+        let angle = Math.atan2(mouseY - s4Knife.y, mouseX - s4Knife.x) - Math.PI / 2;
+        s4Knife.angle = angle;
+        checkStep4SignalAlignment();
+      }
+    }
+
+    function handleEnd() {
+      if (!isDragging) return;
+      isDragging = false;
+
+      if (draggedElement) {
+        if (draggedElement.type === 's1') {
+          let node = draggedElement.obj;
+          let placed = false;
+
+          s1Vessels.forEach(vessel => {
+            if (node.x >= vessel.x && node.x <= vessel.x + vessel.w &&
+                node.y >= vessel.y && node.y <= vessel.y + vessel.h) {
+              
+              const correctTarget = (vessel.id === 'host' && node.isHost) || (vessel.id === 'guest' && !node.isHost);
+              
+              if (correctTarget) {
+                node.docked = true;
+                node.x = vessel.x + vessel.w / 2;
+                const indexInVessel = node.isHost ? node.id : (node.id - 3);
+                const startY = vessel.y + vessel.h * 0.22;
+                const spacing = vessel.h * 0.24;
+                node.y = startY + (indexInVessel * spacing);
+                placed = true;
+                createSuccessBurst(node.x, node.y);
+              }
+            }
+          });
+
+          if (!placed) {
+            // Smoothly snap back to its designated bottom grid coordinate
+            node.x = node.originalX;
+            node.y = node.originalY;
+          }
+
+          checkStep1Completion();
+        } else if (draggedElement.type === 's2') {
+          let label = draggedElement.obj;
+          let snap = false;
+
+          for (let i = 0; i < s2Chairs.length; i++) {
+            let chair = s2Chairs[i];
+            // Rigid bounding box hit-test matching the newly stretched rectangular seat shape
+            let withinX = Math.abs(label.x - chair.x) < (chair.w / 2 + 15);
+            let withinY = Math.abs(label.y - chair.y) < (chair.h / 2 + 15);
+            
+            if (withinX && withinY && !chair.occupiedBy) {
+              label.x = chair.x;
+              label.y = chair.y;
+              chair.occupiedBy = label;
+              label.assignedChair = chair;
+              label.docked = true;
+              snap = true;
+              createSuccessBurst(chair.x, chair.y);
+              break;
+            }
+          }
+
+          if (!snap) {
+            label.x = label.originalX;
+            label.y = label.originalY;
+          }
+
+          checkStep2Completion();
+        } else if (draggedElement.type === 's3') {
+          let block = draggedElement.obj;
+          let snap = false;
+
+          for (let i = 0; i < s3Sockets.length; i++) {
+            let socket = s3Sockets[i];
+            let dist = Math.hypot(block.x - socket.x, block.y - socket.y);
+
+            if (dist < 40 && !socket.occupiedBy) {
+              block.x = socket.x;
+              block.y = socket.y;
+              socket.occupiedBy = block;
+              block.docked = true;
+              snap = true;
+              createSuccessBurst(socket.x, socket.y);
+              break;
+            }
+          }
+
+          if (!snap) {
+            block.x = block.originalX;
+            block.y = block.originalY;
+          }
+
+          checkStep3Completion();
+        } else if (draggedElement.type.startsWith('s4')) {
+          checkStep4SignalAlignment();
+        }
+      }
+
+      draggedElement = null;
+    }
+
+    /**************************************************************************
+     * 5. GAMIFIED VALIDATION & SUCCESS FEEDBACK SYSTEM
+     **************************************************************************/
+    function createSuccessBurst(x, y) {
+      for (let i = 0; i < 25; i++) {
+        particles.push({
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 6,
+          vy: (Math.random() - 0.5) * 6,
+          color: i % 2 === 0 ? COLOR_GOLD : COLOR_EMERALD,
+          alpha: 1,
+          size: Math.random() * 4 + 2,
+          life: 1.0
+        });
+      }
+    }
+
+    function checkStep1Completion() {
+      const allDone = s1Nodes.every(node => node.docked);
+      if (allDone) {
+        stepCompleted[0] = true;
+        document.getElementById('s1-next-btn').classList.remove('btn-disabled');
+        document.getElementById('s1-action-btn').innerHTML = TRANSLATIONS[currentLanguage].taskCompleted;
+        document.getElementById('s1-action-btn').classList.add('btn-success');
+        createSuccessBurst(canvas.width / 2, canvas.height / 2);
+      }
+    }
+
+    function handleSliderChange(val) {
+      s2SliderVal = parseInt(val);
+      document.getElementById('slider-val').innerText = val;
+      checkStep2Completion();
+    }
+
+    function checkStep2Completion() {
+      const layoutCorrect = s2Chairs.every(chair => {
+        return chair.occupiedBy && chair.occupiedBy.name === chair.correct;
+      });
+
+      const sliderAligned = s2SliderVal >= 65 && s2SliderVal <= 80;
+
+      if (layoutCorrect && sliderAligned) {
+        stepCompleted[1] = true;
+        document.getElementById('s2-next-btn').classList.remove('btn-disabled');
+        document.getElementById('s2-action-btn').innerHTML = TRANSLATIONS[currentLanguage].taskCompleted;
+        document.getElementById('s2-action-btn').classList.add('btn-success');
+        createSuccessBurst(canvas.width / 2, canvas.height / 2);
+      } else {
+        stepCompleted[1] = false;
+        document.getElementById('s2-next-btn').classList.add('btn-disabled');
+        document.getElementById('s2-action-btn').innerHTML = TRANSLATIONS[currentLanguage].startTask;
+        document.getElementById('s2-action-btn').classList.remove('btn-success');
+      }
+    }
+
+    // Chronological pipeline complete check
+    function checkStep3Completion() {
+      const correctOrder = s3Sockets.every((socket, idx) => {
+        return socket.occupiedBy && socket.occupiedBy.correctStep === (idx + 1);
+      });
+
+      if (correctOrder) {
+        stepCompleted[2] = true;
+        document.getElementById('s3-next-btn').classList.remove('btn-disabled');
+        document.getElementById('s3-action-btn').innerHTML = TRANSLATIONS[currentLanguage].taskCompleted;
+        document.getElementById('s3-action-btn').classList.add('btn-success');
+        createSuccessBurst(canvas.width / 2, canvas.height / 2);
+      } else {
+        stepCompleted[2] = false;
+        document.getElementById('s3-next-btn').classList.add('btn-disabled');
+        document.getElementById('s3-action-btn').innerHTML = TRANSLATIONS[currentLanguage].startTask;
+        document.getElementById('s3-action-btn').classList.remove('btn-success');
+      }
+    }
+
+    function switchSignal(idx) {
+      s4ActiveSignalIndex = idx;
+      
+      for (let i = 0; i < 5; i++) {
+        const btn = document.getElementById(`sig-${i}`);
+        btn.classList.remove('active');
+        if (i === idx) btn.classList.add('active');
+      }
+
+      // Reset positions slightly offset to let the user manually assemble the signal
+      s4Fork.x = s4Plate.x - s4Plate.radius * 0.4;
+      s4Fork.y = s4Plate.y + s4Plate.radius * 0.4;
+      s4Fork.angle = 0.3;
+
+      s4Knife.x = s4Plate.x + s4Plate.radius * 0.4;
+      s4Knife.y = s4Plate.y + s4Plate.radius * 0.4;
+      s4Knife.angle = -0.3;
+    }
+
+    function checkStep4SignalAlignment() {
+      if (s4SignalsCompleted[s4ActiveSignalIndex]) return;
+
+      const target = S4_SIGNAL_TARGETS[s4ActiveSignalIndex];
+      const targetForkX = s4Plate.x + (target.fork.rX * s4Plate.radius);
+      const targetForkY = s4Plate.y + (target.fork.rY * s4Plate.radius);
+      const targetKnifeX = s4Plate.x + (target.knife.rX * s4Plate.radius);
+      const targetKnifeY = s4Plate.y + (target.knife.rY * s4Plate.radius);
+
+      // Distance matching calculation
+      const forkDist = Math.hypot(s4Fork.x - targetForkX, s4Fork.y - targetForkY);
+      const knifeDist = Math.hypot(s4Knife.x - targetKnifeX, s4Knife.y - targetKnifeY);
+
+      // Directional angular differences calculated modulo 2*Pi
+      let forkAngleDiff = Math.abs(s4Fork.angle - target.fork.angle);
+      forkAngleDiff = Math.atan2(Math.sin(forkAngleDiff), Math.cos(forkAngleDiff));
+
+      let knifeAngleDiff = Math.abs(s4Knife.angle - target.knife.angle);
+      knifeAngleDiff = Math.atan2(Math.sin(knifeAngleDiff), Math.cos(knifeAngleDiff));
+
+      // Snapping Precision tolerances
+      const matched = forkDist < 35 && knifeDist < 35 && Math.abs(forkAngleDiff) < 0.28 && Math.abs(knifeAngleDiff) < 0.28;
+
+      if (matched) {
+        // Snap directly to the exact target state
+        s4Fork.x = targetForkX;
+        s4Fork.y = targetForkY;
+        s4Fork.angle = target.fork.angle;
+
+        s4Knife.x = targetKnifeX;
+        s4Knife.y = targetKnifeY;
+        s4Knife.angle = target.knife.angle;
+
+        s4SignalsCompleted[s4ActiveSignalIndex] = true;
+        document.getElementById(`sig-${s4ActiveSignalIndex}`).classList.add('completed');
+        createSuccessBurst(s4Plate.x, s4Plate.y);
+
+        const allCompleted = s4SignalsCompleted.every(s => s);
+        if (allCompleted) {
+          stepCompleted[3] = true;
+          badgeUnlocked = true;
+          document.getElementById('badge-btn').classList.remove('btn-disabled');
+          document.getElementById('badge-btn').classList.add('btn-success');
+          document.getElementById('s4-action-btn').innerHTML = TRANSLATIONS[currentLanguage].taskCompleted;
+          document.getElementById('s4-action-btn').classList.add('btn-success');
+        }
+      }
+    }
+
+    // Dynamic clean text wrapping with precise vertical auto-centering
+    function drawCardText(ctx, text, x, y, maxW, fontSize, fontName, color = COLOR_WHITE) {
+      ctx.font = `600 ${fontSize}px ${fontName}`;
+      ctx.fillStyle = color;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      
+      const words = text.split(" ");
+      let lines = [];
+      let currentLine = words[0];
+      
+      for (let i = 1; i < words.length; i++) {
+        let word = words[i];
+        let width = ctx.measureText(currentLine + " " + word).width;
+        if (width < maxW - 12) {
+          currentLine += " " + word;
+        } else {
+          lines.push(currentLine);
+          currentLine = word;
+        }
+      }
+      lines.push(currentLine);
+      
+      const lh = fontSize * 1.25;
+      const totalH = lines.length * lh;
+      const startY = y - (totalH / 2) + (lh / 2);
+      
+      lines.forEach((line, index) => {
+        ctx.fillText(line, x, startY + (index * lh));
+      });
+    }
+
+    /**************************************************************************
+     * 6. SYSTEMIC CANVAS RENDERING PIPELINE (Runs on rAF Loop)
+     **************************************************************************/
+    
+    // Draw functions for Fork & Knife SVG Vectors
+    function drawFork(ctx, x, y, angle, length, isTarget = false) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      const scale = length / 120;
+      ctx.lineWidth = 2.5;
+      
+      if (isTarget) {
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.25)';
+        ctx.fillStyle = 'rgba(6, 182, 212, 0.08)';
+      } else {
+        ctx.strokeStyle = COLOR_WHITE;
+        ctx.fillStyle = '#64748b';
+      }
+
+      // Elegant professional fork structure
+      ctx.beginPath();
+      // Handle base
+      ctx.arc(0, 50 * scale, 5 * scale, 0, Math.PI * 2);
+      ctx.moveTo(0, 50 * scale);
+      ctx.lineTo(0, -10 * scale); // Neck
+      ctx.stroke();
+
+      // Fork Tines Base
+      ctx.beginPath();
+      ctx.moveTo(-8 * scale, -10 * scale);
+      ctx.quadraticCurveTo(0, -5 * scale, 8 * scale, -10 * scale);
+      ctx.lineTo(8 * scale, -45 * scale); // Right Tine
+      ctx.moveTo(-8 * scale, -10 * scale);
+      ctx.lineTo(-8 * scale, -45 * scale); // Left Tine
+      
+      // Middle Tines
+      ctx.moveTo(-2.5 * scale, -10 * scale);
+      ctx.lineTo(-2.5 * scale, -45 * scale);
+      ctx.moveTo(2.5 * scale, -10 * scale);
+      ctx.lineTo(2.5 * scale, -45 * scale);
+      ctx.stroke();
+
+      // Draw rotation knob at the bottom base
+      if (!isTarget) {
+        ctx.fillStyle = COLOR_EMERALD;
+        ctx.beginPath();
+        ctx.arc(0, 50 * scale, 7 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    function drawKnife(ctx, x, y, angle, length, isTarget = false) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+
+      const scale = length / 120;
+      ctx.lineWidth = 2.5;
+
+      if (isTarget) {
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.25)';
+        ctx.fillStyle = 'rgba(6, 182, 212, 0.08)';
+      } else {
+        ctx.strokeStyle = COLOR_WHITE;
+        ctx.fillStyle = '#94a3b8';
+      }
+
+      // Handle base
+      ctx.beginPath();
+      ctx.arc(0, 50 * scale, 5 * scale, 0, Math.PI * 2);
+      ctx.moveTo(0, 50 * scale);
+      ctx.lineTo(0, 0); // Neck
+      ctx.stroke();
+
+      // Blade structure
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-4 * scale, -5 * scale);
+      ctx.lineTo(-4 * scale, -50 * scale);
+      ctx.quadraticCurveTo(4 * scale, -55 * scale, 1 * scale, 0);
+      ctx.closePath();
+      ctx.stroke();
+      if (!isTarget) ctx.fill();
+
+      // Draw rotation knob at the bottom base
+      if (!isTarget) {
+        ctx.fillStyle = COLOR_EMERALD;
+        ctx.beginPath();
+        ctx.arc(0, 50 * scale, 7 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // Step Viewport Master Loop
+    function render() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (activeStep === 0) {
+        // STEP 1: Dual Vessel Sorting Engine layout (Vessels are slightly shorter for a cleaner pool layout)
+        s1Vessels.forEach(vessel => {
+          ctx.strokeStyle = vessel.color;
+          ctx.lineWidth = 2;
+          ctx.fillStyle = COLOR_BG_PANEL;
+          ctx.beginPath();
+          ctx.roundRect(vessel.x, vessel.y, vessel.w, vessel.h, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = vessel.color;
+          ctx.font = `bold ${Math.max(11, canvas.width * 0.026)}px ${currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala'}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(currentLanguage === 'ENG' ? vessel.labelEng : vessel.labelSin, vessel.x + vessel.w / 2, vessel.y + 24);
+        });
+
+        // Draggable rectangular nodes nested cleanly at the bottom (Generous layout sizing)
+        s1Nodes.forEach(node => {
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = node.color;
+          ctx.lineWidth = 2;
+          
+          ctx.beginPath();
+          ctx.roundRect(node.x - node.w / 2, node.y - node.h / 2, node.w, node.h, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // Centered white letters for high contrast using our dynamic wrapper
+          const text = currentLanguage === 'ENG' ? node.textEng : node.textSin;
+          const fontSize = Math.max(8.5, canvas.width * 0.0125); // Adjusted to eliminate all squishing
+          const fontName = currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala';
+          
+          drawCardText(ctx, text, node.x, node.y, node.w, fontSize, fontName, COLOR_WHITE);
+        });
+
+      } else if (activeStep === 1) {
+        // STEP 2: Seating layout with rectangular boardroom setup & Entrance Door line-of-sight
+        const cx = canvas.width / 2;
+        const cy = canvas.height * 0.38;
+        const tableW = canvas.width * 0.42;
+        const tableH = canvas.height * 0.24;
+
+        // Draw dashed Line-Of-Sight from Host (Seat 1) down to the Entrance Door
+        ctx.save();
+        ctx.strokeStyle = 'rgba(6, 182, 212, 0.4)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - tableH / 2 - 32); // From Seat 1 (Host position)
+        ctx.lineTo(cx, cy + tableH / 2 + 56); // Direct line down to entrance door top rim
+        ctx.stroke();
+        ctx.restore();
+
+        // Rich Mahogany Boardroom Table Inlay
+        const tableGrad = ctx.createRadialGradient(cx, cy, 10, cx, cy, tableW / 2);
+        tableGrad.addColorStop(0, '#2d1a0f'); 
+        tableGrad.addColorStop(1, '#150a05'); 
+        
+        ctx.strokeStyle = COLOR_GOLD;
+        ctx.lineWidth = 4;
+        ctx.fillStyle = tableGrad;
+        ctx.beginPath();
+        ctx.roundRect(cx - tableW/2, cy - tableH/2, tableW, tableH, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        // Premium gold table line
+        ctx.strokeStyle = 'rgba(212, 175, 55, 0.2)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(cx - tableW/2 + 10, cy - tableH/2 + 10, tableW - 20, tableH - 20, 6);
+        ctx.stroke();
+
+        // Seating balance power lines
+        s2Chairs.forEach(chair => {
+          if (chair.occupiedBy) {
+            ctx.beginPath();
+            ctx.strokeStyle = s2SliderVal >= 65 && s2SliderVal <= 80 ? 'rgba(16, 185, 129, 0.4)' : 'rgba(212, 175, 55, 0.2)';
+            ctx.lineWidth = 3;
+            ctx.moveTo(cx, cy);
+            ctx.lineTo(chair.x, chair.y);
+            ctx.stroke();
+          }
+        });
+
+        // Dynamic center core alignment bead
+        ctx.fillStyle = s2SliderVal >= 65 && s2SliderVal <= 80 ? COLOR_EMERALD : COLOR_GOLD;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 14 + (s2SliderVal * 0.08), 0, Math.PI * 2);
+        ctx.fill();
+
+        // Render target stretched rectangles around the executive table
+        s2Chairs.forEach(chair => {
+          ctx.strokeStyle = COLOR_GOLD;
+          ctx.lineWidth = 1.5;
+          ctx.fillStyle = '#111827';
+          ctx.beginPath();
+          ctx.roundRect(chair.x - chair.w / 2, chair.y - chair.h / 2, chair.w, chair.h, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          // Highlight filled chairs
+          if (chair.occupiedBy) {
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.15)';
+            ctx.fill();
+          }
+
+          // Seat indexes centered in stretched slots
+          ctx.fillStyle = COLOR_SLATE;
+          ctx.font = `600 ${Math.max(8.5, canvas.width * 0.015)}px ${currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala'}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(currentLanguage === 'ENG' ? chair.labelEng : chair.labelSin, chair.x, chair.y);
+        });
+
+        // Draw Stretched Entrance Door (Expanded & Calibrated)
+        const doorY = cy + tableH / 2 + 56;
+        const doorW = 220; // Stretched width
+        const doorH = 26;  // Stretched height
+        ctx.save();
+        ctx.fillStyle = '#111827';
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(cx - doorW / 2, doorY, doorW, doorH, 6);
+        ctx.fill();
+        ctx.stroke();
+
+        // Draw elegant door swing lines inside stretched door
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx - doorW / 4, doorY + doorH, 18, -Math.PI/2, 0);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx + doorW / 4, doorY + doorH, 18, -Math.PI, -Math.PI/2);
+        ctx.stroke();
+
+        // Label for door swing
+        ctx.fillStyle = '#38bdf8';
+        ctx.font = `bold ${Math.max(8.5, canvas.width * 0.0145)}px ${currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala'}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(currentLanguage === 'ENG' ? "▲ ENTRANCE DOOR ▲" : "▲ ප්‍රධාන දොරටුව ▲", cx, doorY + doorH / 2 + 1);
+        ctx.restore();
+
+        // Spawning draggable cards (Bigger & Wider with ample breathing room)
+        s2Labels.forEach(label => {
+          ctx.fillStyle = label.docked ? COLOR_EMERALD : COLOR_CYAN;
+          ctx.beginPath();
+          ctx.roundRect(label.x - label.w / 2, label.y - label.h / 2, label.w, label.h, 6);
+          ctx.fill();
+          ctx.strokeStyle = COLOR_WHITE;
+          ctx.stroke();
+
+          const text = currentLanguage === 'ENG' ? label.textEng : label.textSin;
+          const fontSize = Math.max(9, canvas.width * 0.0145);
+          const fontName = currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala';
+          
+          ctx.font = `bold ${fontSize}px ${fontName}`;
+          ctx.fillStyle = '#090d16';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(text, label.x, label.y);
+        });
+
+      } else if (activeStep === 2) {
+        // STEP 3: Chronological pipeline layout with rectangular process blocks
+        const cy = canvas.height * 0.35;
+        
+        ctx.strokeStyle = COLOR_GOLD;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(s3Sockets[0].x, cy);
+        ctx.lineTo(s3Sockets[3].x, cy);
+        ctx.stroke();
+
+        // Empty timeline sockets
+        s3Sockets.forEach(socket => {
+          ctx.strokeStyle = socket.occupiedBy ? COLOR_EMERALD : COLOR_SLATE;
+          ctx.fillStyle = COLOR_BG_PANEL;
+          ctx.lineWidth = socket.occupiedBy ? 2 : 1.5;
+          ctx.beginPath();
+          ctx.roundRect(socket.x - socket.w / 2, socket.y - socket.h / 2, socket.w, socket.h, 8);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = COLOR_GOLD;
+          ctx.font = 'bold 9px monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`PHASE ${socket.step}`, socket.x, socket.y - 25);
+        });
+
+        // Redesigned process blocks with crisp white letters
+        s3Blocks.forEach(block => {
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = block.docked ? COLOR_EMERALD : COLOR_CYAN;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(block.x - block.w / 2, block.y - block.h / 2, block.w, block.h, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          const text = currentLanguage === 'ENG' ? block.textEng : block.textSin;
+          const fontSize = Math.max(7, canvas.width * 0.0135);
+          const fontName = currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala';
+          
+          drawCardText(ctx, text, block.x, block.y, block.w, fontSize, fontName, COLOR_WHITE);
+        });
+
+      } else if (activeStep === 3) {
+        // STEP 4: Executive tableware dining plate signaling simulation (Guide silhouettes removed)
+        const cx = s4Plate.x;
+        const cy = s4Plate.y;
+        const r = s4Plate.radius;
+
+        // Elegant porcelain plate base
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.lineWidth = 8;
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Inner plate rim line
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.7, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Active goal prompt label
+        ctx.fillStyle = COLOR_GOLD;
+        ctx.font = `bold ${Math.max(11, canvas.width * 0.026)}px ${currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala'}`;
+        ctx.textAlign = 'center';
+        
+        const activeSignal = S4_SIGNAL_TARGETS[s4ActiveSignalIndex];
+        const displayLabel = currentLanguage === 'ENG' ? 
+          TRANSLATIONS.ENG.s4SignalPrompt + TRANSLATIONS.ENG[`s4${activeSignal.name.replace(/_([a-z])/g, (g) => g[1].toUpperCase()).replace(/^\w/, c => c.toUpperCase())}`] :
+          TRANSLATIONS.SIN.s4SignalPrompt + TRANSLATIONS.SIN[`s4${activeSignal.name.replace(/_([a-z])/g, (g) => g[1].toUpperCase()).replace(/^\w/, c => c.toUpperCase())}`];
+
+        ctx.fillText(displayLabel, cx, cy - r * 1.15);
+
+        // Render match status check feedback on the plate canvas
+        const forkCorrect = s4SignalsCompleted[s4ActiveSignalIndex];
+        ctx.fillStyle = forkCorrect ? COLOR_EMERALD : 'rgba(255, 255, 255, 0.2)';
+        ctx.font = 'bold 9px monospace';
+        ctx.fillText(forkCorrect ? "SIGNAL PERFECTLY ALIGNED! ✓" : "CALIBRATING SIGNAL POSITION...", cx, cy + r * 1.15);
+
+        // Draw only the user-manipulable Fork and Knife (guide silhouettes are removed!)
+        drawFork(ctx, s4Fork.x, s4Fork.y, s4Fork.angle, s4Fork.length, false);
+        drawKnife(ctx, s4Knife.x, s4Knife.y, s4Knife.angle, s4Knife.length, false);
+      }
+
+      // Handle and draw success reward particle animations
+      particles.forEach((p, idx) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= 0.03;
+        p.life -= 0.03;
+        
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (p.life <= 0) particles.splice(idx, 1);
+      });
+
+      animFrameId = requestAnimationFrame(render);
+    }
+
+    /**************************************************************************
+     * 7. DEEP-DIVE SLIDABLE VIEWPORT NAVIGATION SYSTEMS
+     **************************************************************************/
+    function scrollToStep(stepIndex) {
+      activeStep = stepIndex;
+      
+      const tabs = document.querySelectorAll('.nav-tab');
+      tabs.forEach((tab, idx) => {
+        tab.classList.remove('active');
+        if (idx === stepIndex) tab.classList.add('active');
+      });
+
+      const container = document.getElementById('cards-container');
+      container.style.transform = `translateY(-${stepIndex * 100}%)`;
+
+      if (stepIndex === 0) initStep1();
+      else if (stepIndex === 1) initStep2();
+      else if (stepIndex === 2) initStep3();
+      else if (stepIndex === 3) initStep4();
+    }
+
+    // Toggle theoretical expander drawers inside bottom cards
+    function toggleExpander(index) {
+      const panel = document.getElementById(`exp-${index}`);
+      panel.classList.toggle('open');
+    }
+
+    // Toggle Language system
+    function toggleLanguage() {
+      currentLanguage = currentLanguage === 'ENG' ? 'SIN' : 'ENG';
+      setLanguage(currentLanguage);
+    }
+
+    function setLanguage(lang) {
+      currentLanguage = lang;
+      const isSin = currentLanguage === 'SIN';
+      document.body.className = isSin ? 'sin-lang' : '';
+      
+      document.getElementById('app-title').innerText = TRANSLATIONS[currentLanguage].title;
+      document.getElementById('ip-footer').innerText = TRANSLATIONS[currentLanguage].courseCreds;
+
+      const tabs = document.querySelectorAll('.nav-tab');
+      tabs[0].innerText = TRANSLATIONS[currentLanguage].tab0;
+      tabs[1].innerText = TRANSLATIONS[currentLanguage].tab1;
+      tabs[2].innerText = TRANSLATIONS[currentLanguage].tab2;
+      tabs[3].innerText = TRANSLATIONS[currentLanguage].tab3;
+
+      // Card 1
+      document.getElementById('s1-card-title').innerText = TRANSLATIONS[currentLanguage].s1Title;
+      document.getElementById('s1-card-desc').innerText = TRANSLATIONS[currentLanguage].s1Desc;
+      document.getElementById('s1-exp-title').innerText = TRANSLATIONS[currentLanguage].knowledgeTitle;
+      document.getElementById('s1-exp-body').innerHTML = TRANSLATIONS[currentLanguage].s1ExpBody;
+      document.getElementById('s1-action-btn').innerHTML = stepCompleted[0] ? TRANSLATIONS[currentLanguage].taskCompleted : TRANSLATIONS[currentLanguage].startTask;
+      document.getElementById('s1-next-btn').innerHTML = TRANSLATIONS[currentLanguage].nextStep;
+
+      // Card 2
+      document.getElementById('s2-card-title').innerText = TRANSLATIONS[currentLanguage].s2Title;
+      document.getElementById('s2-card-desc').innerText = TRANSLATIONS[currentLanguage].s2Desc;
+      document.getElementById('s2-slider-label').innerText = TRANSLATIONS[currentLanguage].s2PowerSlider;
+      document.getElementById('s2-exp-title').innerText = TRANSLATIONS[currentLanguage].knowledgeTitle;
+      document.getElementById('s2-exp-body').innerHTML = TRANSLATIONS[currentLanguage].s2ExpBody;
+      document.getElementById('s2-action-btn').innerHTML = stepCompleted[1] ? TRANSLATIONS[currentLanguage].taskCompleted : TRANSLATIONS[currentLanguage].startTask;
+      document.getElementById('s2-next-btn').innerHTML = TRANSLATIONS[currentLanguage].nextStep;
+
+      // Card 3
+      document.getElementById('s3-card-title').innerText = TRANSLATIONS[currentLanguage].s3Title;
+      document.getElementById('s3-card-desc').innerText = TRANSLATIONS[currentLanguage].s3Desc;
+      document.getElementById('s3-exp-title').innerText = TRANSLATIONS[currentLanguage].knowledgeTitle;
+      document.getElementById('s3-exp-body').innerHTML = TRANSLATIONS[currentLanguage].s3ExpBody;
+      document.getElementById('s3-action-btn').innerHTML = stepCompleted[2] ? TRANSLATIONS[currentLanguage].taskCompleted : TRANSLATIONS[currentLanguage].startTask;
+      document.getElementById('s3-next-btn').innerHTML = TRANSLATIONS[currentLanguage].nextStep;
+
+      // Card 4
+      document.getElementById('s4-card-title').innerText = TRANSLATIONS[currentLanguage].s4Title;
+      document.getElementById('s4-card-desc').innerText = TRANSLATIONS[currentLanguage].s4Desc;
+      document.getElementById('s4-exp-title').innerText = TRANSLATIONS[currentLanguage].knowledgeTitle;
+      document.getElementById('s4-exp-body').innerHTML = TRANSLATIONS[currentLanguage].s4ExpBody;
+      document.getElementById('s4-action-btn').innerHTML = stepCompleted[3] ? TRANSLATIONS[currentLanguage].taskCompleted : TRANSLATIONS[currentLanguage].startTask;
+      document.getElementById('badge-btn').innerHTML = TRANSLATIONS[currentLanguage].unlockBadge;
+
+      document.getElementById('sig-0').innerText = TRANSLATIONS[currentLanguage].s4StillEating;
+      document.getElementById('sig-1').innerText = TRANSLATIONS[currentLanguage].s4NextCourse;
+      document.getElementById('sig-2').innerText = TRANSLATIONS[currentLanguage].s4Delicious;
+      document.getElementById('sig-3').innerText = TRANSLATIONS[currentLanguage].s4Finished;
+      document.getElementById('sig-4').innerText = TRANSLATIONS[currentLanguage].s4Disliked;
+
+      document.getElementById('modal-badge-title').innerText = TRANSLATIONS[currentLanguage].badgeTitle;
+      document.getElementById('modal-badge-sub').innerText = TRANSLATIONS[currentLanguage].badgeSubtitle;
+      document.getElementById('modal-cert-to').innerText = TRANSLATIONS[currentLanguage].certifiedTo;
+      document.getElementById('modal-cert-desc').innerText = TRANSLATIONS[currentLanguage].certifiedDesc;
+      document.getElementById('modal-director').innerText = TRANSLATIONS[currentLanguage].director;
+      document.getElementById('modal-director-title').innerText = TRANSLATIONS[currentLanguage].directorTitle;
+      document.getElementById('modal-close-btn').innerText = TRANSLATIONS[currentLanguage].close;
+
+      if (activeStep === 0) initStep1();
+      else if (activeStep === 1) initStep2();
+      else if (activeStep === 2) initStep3();
+      else if (activeStep === 3) initStep4();
+    }
+
+    // Draggable card controls
+    function triggerStep1Start() {
+      initStep1();
+      stepCompleted[0] = false;
+      document.getElementById('s1-next-btn').classList.add('btn-disabled');
+      document.getElementById('s1-action-btn').innerHTML = TRANSLATIONS[currentLanguage].startTask;
+      document.getElementById('s1-action-btn').classList.remove('btn-success');
+    }
+
+    // Draggable seating tags controls
+    function triggerStep2Start() {
+      initStep2();
+      stepCompleted[1] = false;
+      document.getElementById('s2-next-btn').classList.add('btn-disabled');
+      document.getElementById('s2-action-btn').innerHTML = TRANSLATIONS[currentLanguage].startTask;
+      document.getElementById('s2-action-btn').classList.remove('btn-success');
+    }
+
+    // Chronological pipeline controls
+    function triggerStep3Start() {
+      initStep3();
+      stepCompleted[2] = false;
+      document.getElementById('s3-next-btn').classList.add('btn-disabled');
+      document.getElementById('s3-action-btn').innerHTML = TRANSLATIONS[currentLanguage].startTask;
+      document.getElementById('s3-action-btn').classList.remove('btn-success');
+    }
+
+    // Table signaling controls
+    function triggerStep4Start() {
+      s4SignalsCompleted = [false, false, false, false, false];
+      for (let i = 0; i < 5; i++) {
+        document.getElementById(`sig-${i}`).classList.remove('completed');
+      }
+      switchSignal(0);
+      stepCompleted[3] = false;
+      badgeUnlocked = false;
+      document.getElementById('badge-btn').classList.add('btn-disabled');
+      document.getElementById('badge-btn').classList.remove('btn-success');
+      document.getElementById('s4-action-btn').innerHTML = TRANSLATIONS[currentLanguage].startTask;
+      document.getElementById('s4-action-btn').classList.remove('btn-success');
+    }
+
+    // Certification Modal Controls
+    function openBadgeModal() {
+      if (!badgeUnlocked) return;
+      document.getElementById('badge-modal').classList.add('open');
+    }
+
+    function closeBadgeModal() {
+      document.getElementById('badge-modal').classList.remove('open');
+    }
+
+    /**************************************************************************
+     * 8. RUNTIME INITIALIZATION & EVENT LISTENERS
+     **************************************************************************/
+    window.addEventListener('resize', () => {
+      const container = document.getElementById('canvas-container');
+      canvas.width = container.clientWidth;
+      canvas.height = container.clientHeight;
+
+      if (activeStep === 0) initStep1();
+      else if (activeStep === 1) initStep2();
+      else if (activeStep === 2) initStep3();
+      else if (activeStep === 3) initStep4();
+    });
+
+    window.onload = function() {
+      const container = document.getElementById('canvas-container');
+      canvas.width = container.clientWidth;
+      canvas.height = container.clientHeight;
+
+      // Start in English by default as requested
+      setLanguage('ENG');
+      scrollToStep(0);
+
+      // Mouse & Touch support event mapping
+      canvas.addEventListener('mousedown', (e) => handleStart(e.clientX, e.clientY));
+      canvas.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+      canvas.addEventListener('mouseup', () => handleEnd());
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length > 0) {
+          handleStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length > 0) {
+          handleMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', (e) => {
+        handleEnd();
+      }, { passive: false });
+
+      render();
+    };
+  </script>
+</body>
+</html>
