@@ -1467,36 +1467,97 @@
       }
     }
 
-    // Dynamic clean text wrapping with precise vertical auto-centering
-    function drawCardText(ctx, text, x, y, maxW, fontSize, fontName, color = COLOR_WHITE) {
-      ctx.font = `600 ${fontSize}px ${fontName}`;
+    /**************************************************************************
+     * 5.5 DYNAMIC AUTO-WRAPPING & AUTO-SCALING TEXT RENDERER FOR CANVAS BUBBLES
+     **************************************************************************/
+    function drawBubbleText(ctx, text, x, y, w, h, maxFontSize, fontName, color = COLOR_WHITE) {
+      ctx.save();
       ctx.fillStyle = color;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      
-      const words = text.split(" ");
+
+      const paddingX = 8;
+      const paddingY = 4;
+      const targetW = w - paddingX * 2;
+      const targetH = h - paddingY * 2;
+
+      let fontSize = maxFontSize;
       let lines = [];
-      let currentLine = words[0];
-      
-      for (let i = 1; i < words.length; i++) {
-        let word = words[i];
-        let width = ctx.measureText(currentLine + " " + word).width;
-        if (width < maxW - 12) {
-          currentLine += " " + word;
-        } else {
-          lines.push(currentLine);
-          currentLine = word;
+      let lh = 0;
+      let totalH = 0;
+
+      // Wrap text helper designed specifically for boundary checking
+      function wrapCheck(fSize) {
+        ctx.font = `600 ${fSize}px ${fontName}`;
+        const words = text.split(" ");
+        let tempLines = [];
+        let currentLine = words[0] || "";
+
+        for (let i = 1; i < words.length; i++) {
+          let word = words[i];
+          let testLine = currentLine ? currentLine + " " + word : word;
+          let testWidth = ctx.measureText(testLine).width;
+          if (testWidth <= targetW) {
+            currentLine = testLine;
+          } else {
+            if (currentLine) {
+              tempLines.push(currentLine);
+            }
+            currentLine = word;
+            // Immediate overflow bypass if a single word cannot fit the container width
+            if (ctx.measureText(currentLine).width > targetW) {
+              return null;
+            }
+          }
+        }
+        if (currentLine) {
+          tempLines.push(currentLine);
+        }
+        return tempLines;
+      }
+
+      // Decrement font size dynamically until the multi-line text block fits the bubble container
+      for (fontSize = maxFontSize; fontSize >= 6; fontSize -= 0.5) {
+        lines = wrapCheck(fontSize);
+        if (lines !== null) {
+          lh = fontSize * 1.25;
+          totalH = lines.length * lh;
+          if (totalH <= targetH) {
+            break; // Ideal fit found!
+          }
         }
       }
-      lines.push(currentLine);
-      
-      const lh = fontSize * 1.25;
-      const totalH = lines.length * lh;
+
+      // Hard safety fallback for extreme device aspect ratios
+      if (fontSize < 6 || !lines) {
+        fontSize = 6;
+        ctx.font = `600 ${fontSize}px ${fontName}`;
+        const words = text.split(" ");
+        lines = [];
+        let currentLine = words[0] || "";
+        for (let i = 1; i < words.length; i++) {
+          let word = words[i];
+          let testLine = currentLine ? currentLine + " " + word : word;
+          if (ctx.measureText(testLine).width <= targetW) {
+            currentLine = testLine;
+          } else {
+            lines.push(currentLine);
+            currentLine = word;
+          }
+        }
+        lines.push(currentLine);
+        lh = fontSize * 1.25;
+        totalH = lines.length * lh;
+      }
+
+      // Set optimized font size and render vertically-centered multi-line text
+      ctx.font = `600 ${fontSize}px ${fontName}`;
       const startY = y - (totalH / 2) + (lh / 2);
-      
       lines.forEach((line, index) => {
-        ctx.fillText(line, x, startY + (index * lh));
+        ctx.fillText(line, x, startY + (index * lh), targetW);
       });
+
+      ctx.restore();
     }
 
     /**************************************************************************
@@ -1620,7 +1681,7 @@
           ctx.fillStyle = vessel.color;
           ctx.font = `bold ${Math.max(11, canvas.width * 0.026)}px ${currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala'}`;
           ctx.textAlign = 'center';
-          ctx.fillText(currentLanguage === 'ENG' ? vessel.labelEng : vessel.labelSin, vessel.x + vessel.w / 2, vessel.y + 24);
+          ctx.fillText(currentLanguage === 'ENG' ? vessel.labelEng : vessel.labelSin, vessel.x + vessel.w / 2, vessel.y + 24, vessel.w - 10);
         });
 
         // Draggable rectangular nodes nested cleanly at the bottom (Generous layout sizing)
@@ -1634,12 +1695,12 @@
           ctx.fill();
           ctx.stroke();
 
-          // Centered white letters for high contrast using our dynamic wrapper
+          // Centered white letters auto-fitted dynamically to contain English & Sinhalese perfectly
           const text = currentLanguage === 'ENG' ? node.textEng : node.textSin;
-          const fontSize = Math.max(8.5, canvas.width * 0.0125); // Adjusted to eliminate all squishing
+          const fontSize = Math.max(12, canvas.width * 0.016); // Upper limit, let system auto-shrink to fit
           const fontName = currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala';
           
-          drawCardText(ctx, text, node.x, node.y, node.w, fontSize, fontName, COLOR_WHITE);
+          drawBubbleText(ctx, text, node.x, node.y, node.w, node.h, fontSize, fontName, COLOR_WHITE);
         });
 
       } else if (activeStep === 1) {
@@ -1698,7 +1759,7 @@
         ctx.arc(cx, cy, 14 + (s2SliderVal * 0.08), 0, Math.PI * 2);
         ctx.fill();
 
-        // Render target stretched rectangles around the executive table
+        // Render target stretched rectangles around the executive table (Wrapped & fit nicely)
         s2Chairs.forEach(chair => {
           ctx.strokeStyle = COLOR_GOLD;
           ctx.lineWidth = 1.5;
@@ -1714,12 +1775,12 @@
             ctx.fill();
           }
 
-          // Seat indexes centered in stretched slots
-          ctx.fillStyle = COLOR_SLATE;
-          ctx.font = `600 ${Math.max(8.5, canvas.width * 0.015)}px ${currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala'}`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(currentLanguage === 'ENG' ? chair.labelEng : chair.labelSin, chair.x, chair.y);
+          // Seat indexes centered in stretched slots with robust auto-scaled containing wrappers
+          const text = currentLanguage === 'ENG' ? chair.labelEng : chair.labelSin;
+          const fontSize = Math.max(11, canvas.width * 0.015);
+          const fontName = currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala';
+          
+          drawBubbleText(ctx, text, chair.x, chair.y, chair.w, chair.h, fontSize, fontName, COLOR_SLATE);
         });
 
         // Draw Stretched Entrance Door (Expanded & Calibrated)
@@ -1750,10 +1811,10 @@
         ctx.font = `bold ${Math.max(8.5, canvas.width * 0.0145)}px ${currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala'}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(currentLanguage === 'ENG' ? "▲ ENTRANCE DOOR ▲" : "▲ ප්‍රධාන දොරටුව ▲", cx, doorY + doorH / 2 + 1);
+        ctx.fillText(currentLanguage === 'ENG' ? "▲ ENTRANCE DOOR ▲" : "▲ ප්‍රධාන දොරටුව ▲", cx, doorY + doorH / 2 + 1, doorW - 10);
         ctx.restore();
 
-        // Spawning draggable cards (Bigger & Wider with ample breathing room)
+        // Spawning draggable tags (Bigger & Wider with safe containing system)
         s2Labels.forEach(label => {
           ctx.fillStyle = label.docked ? COLOR_EMERALD : COLOR_CYAN;
           ctx.beginPath();
@@ -1763,14 +1824,10 @@
           ctx.stroke();
 
           const text = currentLanguage === 'ENG' ? label.textEng : label.textSin;
-          const fontSize = Math.max(9, canvas.width * 0.0145);
+          const fontSize = Math.max(12, canvas.width * 0.016);
           const fontName = currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala';
           
-          ctx.font = `bold ${fontSize}px ${fontName}`;
-          ctx.fillStyle = '#090d16';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(text, label.x, label.y);
+          drawBubbleText(ctx, text, label.x, label.y, label.w, label.h, fontSize, fontName, '#090d16');
         });
 
       } else if (activeStep === 2) {
@@ -1798,10 +1855,10 @@
           ctx.font = 'bold 9px monospace';
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(`PHASE ${socket.step}`, socket.x, socket.y - 25);
+          ctx.fillText(`PHASE ${socket.step}`, socket.x, socket.y - 25, socket.w);
         });
 
-        // Redesigned process blocks with crisp white letters
+        // Redesigned process blocks with crisp white letters fully wrapped & autoscaled
         s3Blocks.forEach(block => {
           ctx.fillStyle = '#1e293b';
           ctx.strokeStyle = block.docked ? COLOR_EMERALD : COLOR_CYAN;
@@ -1812,10 +1869,10 @@
           ctx.stroke();
 
           const text = currentLanguage === 'ENG' ? block.textEng : block.textSin;
-          const fontSize = Math.max(7, canvas.width * 0.0135);
+          const fontSize = Math.max(11, canvas.width * 0.016);
           const fontName = currentLanguage === 'ENG' ? 'Inter' : 'Noto Serif Sinhala';
           
-          drawCardText(ctx, text, block.x, block.y, block.w, fontSize, fontName, COLOR_WHITE);
+          drawBubbleText(ctx, text, block.x, block.y, block.w, block.h, fontSize, fontName, COLOR_WHITE);
         });
 
       } else if (activeStep === 3) {
@@ -1850,13 +1907,13 @@
           TRANSLATIONS.ENG.s4SignalPrompt + TRANSLATIONS.ENG[`s4${activeSignal.name.replace(/_([a-z])/g, (g) => g[1].toUpperCase()).replace(/^\w/, c => c.toUpperCase())}`] :
           TRANSLATIONS.SIN.s4SignalPrompt + TRANSLATIONS.SIN[`s4${activeSignal.name.replace(/_([a-z])/g, (g) => g[1].toUpperCase()).replace(/^\w/, c => c.toUpperCase())}`];
 
-        ctx.fillText(displayLabel, cx, cy - r * 1.15);
+        ctx.fillText(displayLabel, cx, cy - r * 1.15, canvas.width - 20);
 
         // Render match status check feedback on the plate canvas
         const forkCorrect = s4SignalsCompleted[s4ActiveSignalIndex];
         ctx.fillStyle = forkCorrect ? COLOR_EMERALD : 'rgba(255, 255, 255, 0.2)';
         ctx.font = 'bold 9px monospace';
-        ctx.fillText(forkCorrect ? "SIGNAL PERFECTLY ALIGNED! ✓" : "CALIBRATING SIGNAL POSITION...", cx, cy + r * 1.15);
+        ctx.fillText(forkCorrect ? "SIGNAL PERFECTLY ALIGNED! ✓" : "CALIBRATING SIGNAL POSITION...", cx, cy + r * 1.15, canvas.width - 20);
 
         // Draw only the user-manipulable Fork and Knife (guide silhouettes are removed!)
         drawFork(ctx, s4Fork.x, s4Fork.y, s4Fork.angle, s4Fork.length, false);
